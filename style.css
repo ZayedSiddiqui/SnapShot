@@ -1,0 +1,436 @@
+/* ------------------------------------------------------------
+   1. Colours and sizes we reuse
+   ------------------------------------------------------------ */
+:root {
+  --bar-height: 4.25rem;   /* height of the sticky bar */
+  --rail: 3.5rem;          /* space kept free for the dots */
+  --paper: #f6f1e7;        /* text colour */
+  --muted: rgba(246, 241, 231, 0.74);
+  --faint: rgba(246, 241, 231, 0.16);
+  --accent: #7fe3c4;       /* mint green */
+  --dark: #06181c;
+  --serif: "Iowan Old Style", Palatino, Georgia, serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 2. Reset ------------------------------------------------ */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden; /* only the story may scroll */
+}
+
+body {
+  background: var(--dark);
+  color: var(--paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 3. The snap container (Task 13) ------------------------- */
+.story {
+  position: relative;
+  height: 100vh;                 /* fallback for old browsers */
+  height: 100dvh;                /* real visible height on phones */
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  outline: none;
+}
+
+.story:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* 4. Sticky top bar (Task 16) ----------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--bar-height);
+  /* negative margin: the bar takes no space, so each chapter stays
+     exactly one screen tall */
+  margin-bottom: calc(var(--bar-height) * -1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 clamp(1.25rem, 5vw, 3rem);
+  background: linear-gradient(to bottom, rgba(4, 12, 14, 0.85), rgba(4, 12, 14, 0));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none; /* the bar is scenery */
+}
+
+.topbar > * {
+  pointer-events: auto; /* but its links still work */
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.chapter-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.slash {
+  opacity: 0.45;
+  margin: 0 0.15em;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--faint);
+}
+
+.bar-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #4ec9a5, var(--accent));
+}
+
+/* 5. Chapters --------------------------------------------- */
+.chapter {
+  height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--bar-height) + clamp(0.5rem, 3vh, 2rem))
+    clamp(1.25rem, 7vw, 7rem) clamp(1.5rem, 5vh, 3rem);
+  padding-right: calc(var(--rail) + clamp(1rem, 4vw, 3rem));
+  background-color: var(--dark);
+}
+
+.ch1 {
+  background-image:
+    radial-gradient(120% 90% at 12% 8%, rgba(31, 122, 138, 0.55), rgba(31, 122, 138, 0) 62%),
+    linear-gradient(160deg, #06181c, #0c2f38 55%, #051215);
+}
+
+.ch2 {
+  background-image:
+    radial-gradient(110% 85% at 88% 14%, rgba(176, 106, 42, 0.5), rgba(176, 106, 42, 0) 60%),
+    linear-gradient(150deg, #170e09, #3a2114 58%, #120a07);
+}
+
+.ch3 {
+  background-image:
+    radial-gradient(115% 85% at 16% 88%, rgba(47, 122, 76, 0.5), rgba(47, 122, 76, 0) 62%),
+    linear-gradient(165deg, #07160f, #123524 55%, #06110c);
+}
+
+.ch4 {
+  background-image:
+    radial-gradient(120% 90% at 82% 12%, rgba(75, 53, 133, 0.55), rgba(75, 53, 133, 0) 62%),
+    linear-gradient(150deg, #0f0b1c, #241a45 58%, #0b0814);
+}
+
+.ch5 {
+  background-image:
+    radial-gradient(125% 95% at 22% 18%, rgba(190, 112, 32, 0.5), rgba(190, 112, 32, 0) 58%),
+    linear-gradient(160deg, #170d07, #40200e 55%, #120a06);
+}
+
+.chapter-inner {
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(1.25rem, 4vh, 2.5rem);
+  align-items: center;
+}
+
+.eyebrow {
+  margin-bottom: 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.chapter h1,
+.chapter h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 4.6vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 34rem;
+  margin-top: clamp(1rem, 2.4vh, 1.6rem);
+  font-size: clamp(0.95rem, 1.6vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.cta {
+  display: inline-block;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+  padding: 0.85rem 1.5rem;
+  border: 1px solid rgba(246, 241, 231, 0.4);
+  border-radius: 999px;
+  color: var(--paper);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.cta:hover {
+  background: var(--paper);
+  color: #0a1a1e;
+}
+
+/* 6. The photo and the key figure ------------------------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vh, 1.75rem);
+  min-width: 0;
+}
+
+.photo {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--faint);
+  border-radius: 0.875rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: clamp(6.5rem, 18vh, 13rem);
+  object-fit: cover;
+}
+
+/* 7. The key figure --------------------------------------- */
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: clamp(0.5rem, 2vh, 1.5rem);
+  border-top: 1px solid var(--faint);
+}
+
+.count {
+  font-family: var(--serif);
+  font-size: clamp(3.25rem, 11vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: clamp(0.8125rem, 1.5vw, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.figure-label {
+  max-width: 22rem;
+  margin-top: 0.4rem;
+  font-size: clamp(0.8125rem, 1.4vw, 0.9375rem);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 8. Dot rail (Task 14) ----------------------------------- */
+.dots {
+  position: fixed;
+  top: 50%;
+  right: clamp(0.75rem, 2vw, 1.75rem);
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.5rem;
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.dot-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(246, 241, 231, 0.42);
+  transition: transform 0.3s var(--ease), background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+
+.dot:hover .dot-mark {
+  background: rgba(246, 241, 231, 0.8);
+  transform: scale(1.3);
+}
+
+.dot.is-active .dot-mark {
+  background: var(--accent);
+  transform: scale(1.55);
+  box-shadow: 0 0 0 4px rgba(127, 227, 196, 0.18);
+}
+
+/* the small name that appears on hover or focus */
+.dot-label {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translate(0.35rem, -50%);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--faint);
+  background: rgba(6, 20, 24, 0.92);
+  color: var(--paper);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.dot:hover .dot-label,
+.dot:focus-visible .dot-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 9. Skip link and focus ring ----------------------------- */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.7rem 1.1rem;
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: #0a1a1e;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.2s var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+:where(a, .story):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 10. Wide screens: words on the left, photo and figure on the right */
+@media (min-width: 56rem) {
+  .chapter-inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .photo img {
+    height: clamp(9rem, 26vh, 17rem);
+  }
+
+  .figure {
+    padding-top: 0;
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+    border-top: 0;
+    border-left: 1px solid var(--faint);
+  }
+}
+
+/* 11. Short screens: smaller type, and gentle snapping -----
+   A chapter that is taller than the screen must not be forced
+   back to its top, so the container switches to "proximity". */
+@media (max-height: 34rem) {
+  .story {
+    scroll-snap-type: y proximity;
+  }
+
+  .chapter {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .chapter h1,
+  .chapter h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+  }
+
+  .text {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .count {
+    font-size: clamp(2.5rem, 9vw, 4rem);
+  }
+
+  .photo img {
+    height: clamp(5rem, 20vh, 8rem);
+  }
+}
+
+/* 12. Reduced motion (Task 17) ---------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    scroll-behavior: auto;
+  }
+
+  .dot-mark,
+  .dot-label,
+  .cta,
+  .skip-link {
+    transition: none;
+  }
+}
